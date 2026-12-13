@@ -6,11 +6,19 @@
   <title>イベント管理 - NonPaper</title>
   <link rel="stylesheet" href="css/site.css">
 </head>
-<body>
+<body class="seimon">
   <header class="organizer">
     <h1>イベント管理（主催者用）</h1>
   </header>
-  <main>
+  <main class="flow">
+    <nav class="steps" aria-label="主催者の操作手順">
+      <ol>
+        <li><span class="step-no" aria-hidden="true">1</span><span class="step-body"><span class="step-name">会議を作成</span><span class="step-state">作成済み</span></span></li>
+        <li><span class="step-no" aria-hidden="true">2</span><span class="step-body"><span class="step-name">資料を登録・並べ替え</span><span class="step-state">読込中</span></span></li>
+        <li aria-current="step"><span class="step-no" aria-hidden="true">3</span><span class="step-body"><span class="step-name">公開・終了</span><span class="step-state">読込中</span></span></li>
+      </ol>
+    </nav>
+    <div class="flow-body">
     <div id="message" class="hidden" role="alert"></div>
     <section id="details" class="card hidden">
       <h2 id="title"></h2>
@@ -26,18 +34,23 @@
         <dt>登録済み資料数</dt>
         <dd id="count"></dd>
       </dl>
-      <a id="upload" class="button" href="#">PDF登録画面へ</a>
-      <button id="copyMeeting" class="secondary">参加者用URLをコピー</button>
-      <hr>
-      <button data-status="published">公開する</button>
-      <button data-status="draft" class="secondary">下書きに戻す</button>
-      <button data-status="closed" class="secondary">会議を終了する</button>
+      <div class="actions">
+        <a id="upload" class="button secondary" href="#">PDF登録画面へ</a>
+        <button id="copyMeeting" class="secondary">参加者用URLをコピー</button>
+      </div>
+      <h3 id="statusHead" class="part-head"><span class="part-no">3</span>公開状態の操作</h3>
+      <div class="actions">
+        <button data-status="published" class="secondary">公開する</button>
+        <button data-status="draft" class="secondary">下書きに戻す</button>
+        <button data-status="closed" class="secondary">会議を終了する</button>
+      </div>
     </section>
     <section id="danger" class="card danger-zone hidden">
       <h2>危険な操作</h2>
       <p>イベント「<strong id="deleteTitle"></strong>」と登録PDFを完全に削除します。</p>
       <button id="delete" class="danger">イベントを削除</button>
     </section>
+    </div>
   </main>
   <script type="module" src="js/manage.js"></script>
 </body>

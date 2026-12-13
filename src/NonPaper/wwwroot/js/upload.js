@@ -1,4 +1,4 @@
-import { api, element, eventId, token, clearMessage, showError } from './common.js';
+import { api, element, eventId, token, clearMessage, showError, setSteps, documentStepState, publishStepState } from './common.js';
 
 let eventData;
 let busy = false;
@@ -9,6 +9,7 @@ const view = {
   drop: element('drop'),
   progress: element('progress'),
   documents: element('documents'),
+  docState: element('docState'),
 };
 
 view.back.href = `/manage.html?event=${encodeURIComponent(eventId ?? '')}&token=${encodeURIComponent(token ?? '')}`;
@@ -40,6 +41,15 @@ async function run(action) {
   }
 }
 
+// 次の一手だけを主色にする。ファイル選択中はアップロード、それ以外はイベント管理（公開の工程）へ。
+function updateNextAction() {
+  const selected = view.files.files.length > 0;
+  view.send.classList.toggle('primary', selected);
+  view.send.classList.toggle('secondary', !selected);
+  view.back.classList.toggle('primary', !selected);
+  view.back.classList.toggle('secondary', selected);
+}
+
 async function load() {
   try {
     eventData = await api(`/api/events/${eventId}/manage`, {}, true);
@@ -52,26 +62,37 @@ async function load() {
 function render() {
   view.documents.replaceChildren();
   const list = sorted();
+  setSteps(1, [null, documentStepState(eventData), publishStepState(eventData)]);
+  view.docState.textContent = `${list.length}件`;
   list.forEach((doc, index) => {
     const row = document.createElement('div');
     row.className = 'document';
+    // 狭幅でも順序番号を行の先頭に残す。
+    const number = document.createElement('span');
+    number.className = 'document-no';
+    number.textContent = `${index + 1}`;
+    number.setAttribute('aria-label', `${index + 1}番目`);
     const name = document.createElement('strong');
     name.textContent = doc.title;
-    row.append(name);
+    const actions = document.createElement('span');
+    actions.className = 'document-actions';
+    row.append(number, name, actions);
     [
-      ['名称変更', () => rename(doc), false],
-      ['↑', () => move(index, -1), index === 0],
-      ['↓', () => move(index, 1), index === list.length - 1],
-      ['削除', () => remove(doc), false],
-    ].forEach(([label, action, disabled]) => {
+      ['名称変更', `名称変更：${doc.title}`, () => rename(doc), false],
+      ['↑', `上へ：${doc.title}`, () => move(index, -1), index === 0],
+      ['↓', `下へ：${doc.title}`, () => move(index, 1), index === list.length - 1],
+      ['削除', `削除：${doc.title}`, () => remove(doc), false],
+    ].forEach(([label, description, action, disabled]) => {
       const button = document.createElement('button');
+      button.className = 'secondary';
       button.textContent = label;
+      button.setAttribute('aria-label', description);
       if (disabled) {
         button.disabled = true;
         button.dataset.disabled = '1';
       }
       button.addEventListener('click', action);
-      row.append(button);
+      actions.append(button);
     });
     view.documents.append(row);
   });
@@ -119,6 +140,7 @@ function upload(list) {
     try {
       await api(`/api/events/${eventId}/documents`, { method: 'POST', body: form }, true);
       view.files.value = '';
+      updateNextAction();
       view.progress.textContent = 'アップロードが完了しました。';
       await load();
     } catch (e) {
@@ -129,10 +151,12 @@ function upload(list) {
 }
 
 view.send.addEventListener('click', () => upload(view.files.files));
+view.files.addEventListener('change', updateNextAction);
 view.drop.addEventListener('dragover', e => e.preventDefault());
 view.drop.addEventListener('drop', e => {
   e.preventDefault();
   upload(e.dataTransfer.files);
 });
 
+updateNextAction();
 load();

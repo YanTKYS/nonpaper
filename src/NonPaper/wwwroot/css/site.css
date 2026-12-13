@@ -212,3 +212,425 @@ button:disabled {
     display: none !important;
   }
 }
+
+/*
+ * 主催者画面（会議作成・資料登録・イベント管理）の表示。
+ * body.seimon の配下だけに適用し、参加者画面（meeting.html）は変更しない。
+ * 主色は現在の工程と次の一手だけに使い、補助操作は輪郭だけにする。
+ * 間隔は8pxを単位とし、選択肢どうしは12px、別の工程・区切りは32px離す。
+ */
+body.seimon {
+  --seimon-primary: #064aaf;
+  --seimon-text: #142e50;
+  --seimon-ground: #e8f2ff;
+  --seimon-accent: #40c5ca;
+  --seimon-line: #8a9bb0;
+  color: var(--seimon-text);
+  background: #f5f8fc;
+  min-height: 100vh;
+}
+
+body.seimon header,
+body.seimon header.organizer {
+  background: var(--seimon-text);
+  border-bottom: 4px solid var(--seimon-accent);
+  padding: 16px 32px;
+}
+
+body.seimon header h1 {
+  margin: 0;
+}
+
+body.seimon header p {
+  margin: 4px 0 0;
+}
+
+body.seimon :focus-visible {
+  outline: 3px solid var(--seimon-text);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 6px #fff;
+}
+
+body.seimon h2,
+body.seimon h3,
+body.seimon label,
+body.seimon legend {
+  font-weight: 700;
+}
+
+body.seimon h3 {
+  margin: 32px 0 8px;
+}
+
+/* 工程索引：PCでは内容の左、狭幅では上へ移す。 */
+.flow {
+  display: grid;
+  grid-template-columns: 256px minmax(0, 1fr);
+  gap: 32px;
+  align-items: start;
+}
+
+.steps {
+  position: sticky;
+  top: 16px;
+}
+
+.steps ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.steps li {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 12px;
+  border-radius: 4px;
+  border-left: 4px solid transparent;
+}
+
+.steps li[aria-current="step"] {
+  background: var(--seimon-ground);
+  border-left-color: var(--seimon-primary);
+}
+
+.step-no {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border: 2px solid var(--seimon-text);
+  border-radius: 50%;
+  font-weight: 700;
+  background: #fff;
+}
+
+.steps li[aria-current="step"] .step-no {
+  background: var(--seimon-primary);
+  border-color: var(--seimon-primary);
+  color: #fff;
+}
+
+.steps li.done .step-no::before {
+  content: "✓";
+}
+
+.steps li.done .step-no {
+  font-size: 0;
+}
+
+.steps li.done .step-no::before {
+  font-size: 1rem;
+}
+
+.step-body {
+  display: grid;
+  min-width: 0;
+}
+
+.step-name {
+  font-weight: 700;
+}
+
+.steps li[aria-current="step"] .step-name::after {
+  content: "（現在）";
+  font-weight: 400;
+}
+
+.step-state {
+  font-size: .875rem;
+  overflow-wrap: anywhere;
+}
+
+.flow-body > * {
+  margin-top: 0;
+}
+
+body.seimon .card {
+  border-color: #c9d6e6;
+  padding: 24px;
+  margin-bottom: 32px;
+}
+
+body.seimon .danger-zone {
+  border: 2px solid #a42828;
+}
+
+body.seimon .card > h2:first-of-type {
+  margin-top: 0;
+}
+
+/* 区切りの見出し：番号・見出し・残数を左端でそろえる。 */
+.part {
+  border: 0;
+  padding: 0;
+  margin: 0 0 32px;
+  min-width: 0;
+}
+
+.part-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px 12px;
+  padding: 0;
+  margin: 0 0 8px;
+  font-size: 1.125rem;
+}
+
+.part-no {
+  font-variant-numeric: tabular-nums;
+  min-width: 2em;
+  color: var(--seimon-primary);
+}
+
+.part-state {
+  font-size: .875rem;
+  font-weight: 700;
+  padding: 0 8px;
+  border: 1px solid var(--seimon-line);
+  border-radius: 4px;
+  background: #fff;
+}
+
+.part-state[data-state="check"] {
+  border-color: #b00020;
+  color: #780014;
+}
+
+.part-state[data-state="ok"]::before {
+  content: "✓ ";
+}
+
+.part-state[data-state="check"]::before {
+  content: "! ";
+}
+
+body.seimon label {
+  margin-top: 16px;
+}
+
+.required,
+.optional {
+  font-size: .75rem;
+  margin-left: 8px;
+  padding: 0 4px;
+  border: 1px solid currentColor;
+  border-radius: 2px;
+  font-weight: 400;
+}
+
+body.seimon input[aria-invalid="true"],
+body.seimon textarea[aria-invalid="true"] {
+  border: 2px solid #b00020;
+}
+
+.field-error {
+  margin: 4px 0 0;
+  color: #780014;
+  font-weight: 700;
+}
+
+.field-error::before {
+  content: "! ";
+}
+
+/* 操作：主色は次の一手だけ。補助操作は輪郭のみ。 */
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.actions.next {
+  margin-top: 32px;
+  padding-top: 16px;
+  border-top: 1px solid #c9d6e6;
+}
+
+.actions.next p {
+  margin: 0;
+  flex-basis: 100%;
+  font-weight: 700;
+}
+
+body.seimon button,
+body.seimon .button {
+  margin: 0;
+  padding: 8px 16px;
+  min-height: 44px;
+  border-radius: 4px;
+}
+
+body.seimon .actions button,
+body.seimon .actions .button {
+  margin: 0;
+}
+
+body.seimon #result button {
+  margin: 0 0 8px;
+}
+
+body.seimon button.primary,
+body.seimon .button.primary {
+  background: var(--seimon-primary);
+  border: 2px solid var(--seimon-primary);
+  color: #fff;
+  font-weight: 700;
+}
+
+body.seimon button.secondary,
+body.seimon .button.secondary {
+  background: #fff;
+  border: 2px solid var(--seimon-text);
+  color: var(--seimon-text);
+}
+
+body.seimon button.danger {
+  border: 2px solid #a42828;
+}
+
+body.seimon .url {
+  background: var(--seimon-ground);
+  border-left: 4px solid var(--seimon-line);
+  padding: 8px 12px;
+}
+
+body.seimon .drop {
+  text-align: left;
+  border: 2px dashed var(--seimon-line);
+  border-radius: 4px;
+  padding: 24px;
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+}
+
+body.seimon .drop p {
+  margin: 0;
+}
+
+body.seimon .drop p:empty {
+  display: none;
+}
+
+body.seimon .document {
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid #c9d6e6;
+  flex-wrap: wrap;
+}
+
+.document-no {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border: 2px solid var(--seimon-text);
+  border-radius: 50%;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+body.seimon .document strong {
+  flex: 1 1 12em;
+  overflow-wrap: anywhere;
+}
+
+.document-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+body.seimon dl {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 8px 24px;
+}
+
+body.seimon dd {
+  margin: 0;
+}
+
+body.seimon dd p {
+  margin: 8px 0 0;
+}
+
+body.seimon .badge {
+  border-color: var(--seimon-text);
+}
+
+@media (max-width: 700px) {
+  body.seimon header,
+  body.seimon header.organizer {
+    padding: 16px;
+  }
+
+  .flow {
+    grid-template-columns: 1fr;
+    gap: 16px;
+    margin-top: 16px;
+  }
+
+  .steps {
+    position: static;
+  }
+
+  /* 狭幅では工程索引を上へ移し、番号と状態を各項目の先頭に残す。 */
+  .steps ol {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 4px;
+  }
+
+  .steps li {
+    flex-direction: column;
+    gap: 4px;
+    padding: 8px;
+    border-left: 0;
+    border-top: 4px solid transparent;
+  }
+
+  .steps li[aria-current="step"] {
+    border-top-color: var(--seimon-primary);
+  }
+
+  .step-name {
+    font-size: .875rem;
+  }
+
+  .step-state {
+    font-size: .75rem;
+  }
+
+  body.seimon .card {
+    padding: 16px;
+    margin-bottom: 16px;
+  }
+
+  body.seimon dl {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+
+  body.seimon dd {
+    margin-bottom: 8px;
+  }
+
+  .document-actions {
+    flex-basis: 100%;
+    padding-left: 44px;
+    gap: 8px;
+  }
+
+  body.seimon .document-actions button {
+    padding: 8px 12px;
+  }
+}

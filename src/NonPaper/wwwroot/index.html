@@ -6,31 +6,50 @@
   <title>NonPaper - 会議作成</title>
   <link rel="stylesheet" href="css/site.css">
 </head>
-<body>
+<body class="seimon">
   <header>
     <h1>NonPaper</h1>
     <p>簡易ペーパーレス会議システム</p>
   </header>
-  <main>
+  <main class="flow">
+    <nav class="steps" aria-label="主催者の操作手順">
+      <ol>
+        <li aria-current="step"><span class="step-no" aria-hidden="true">1</span><span class="step-body"><span class="step-name">会議を作成</span><span class="step-state">入力中</span></span></li>
+        <li><span class="step-no" aria-hidden="true">2</span><span class="step-body"><span class="step-name">資料を登録・並べ替え</span><span class="step-state">作成後に登録</span></span></li>
+        <li><span class="step-no" aria-hidden="true">3</span><span class="step-body"><span class="step-name">公開・終了</span><span class="step-state">作成後に公開</span></span></li>
+      </ol>
+    </nav>
+    <div class="flow-body">
     <section class="card">
       <h2>会議イベントを作成</h2>
       <div id="message" class="hidden" role="alert"></div>
-      <form id="create">
-        <label for="title">会議名</label>
-        <input id="title" maxlength="200" required>
-        <label for="description">説明</label>
-        <textarea id="description" maxlength="4000" rows="4"></textarea>
-        <div class="row">
-          <div>
-            <label for="starts">開催日時</label>
-            <input id="starts" type="datetime-local" required>
+      <form id="create" novalidate>
+        <fieldset class="part" aria-describedby="partInfoState">
+          <legend class="part-head"><span class="part-no">1-1</span>会議名と説明<span id="partInfoState" class="part-state"></span></legend>
+          <label for="title">会議名<span class="required">必須</span></label>
+          <input id="title" maxlength="200" required aria-describedby="titleError">
+          <p id="titleError" class="field-error" hidden></p>
+          <label for="description">説明<span class="optional">任意</span></label>
+          <textarea id="description" maxlength="4000" rows="4"></textarea>
+        </fieldset>
+        <fieldset class="part" aria-describedby="partDateState">
+          <legend class="part-head"><span class="part-no">1-2</span>開催日時<span id="partDateState" class="part-state"></span></legend>
+          <div class="row">
+            <div>
+              <label for="starts">開催日時<span class="required">必須</span></label>
+              <input id="starts" type="datetime-local" required aria-describedby="startsError">
+              <p id="startsError" class="field-error" hidden></p>
+            </div>
+            <div>
+              <label for="ends">終了日時<span class="required">必須</span></label>
+              <input id="ends" type="datetime-local" required aria-describedby="endsError">
+              <p id="endsError" class="field-error" hidden></p>
+            </div>
           </div>
-          <div>
-            <label for="ends">終了日時</label>
-            <input id="ends" type="datetime-local" required>
-          </div>
+        </fieldset>
+        <div class="actions">
+          <button class="primary">イベントを作成</button>
         </div>
-        <button>イベントを作成</button>
       </form>
     </section>
     <section id="result" class="card hidden">
@@ -38,12 +57,16 @@
       <p class="error">管理用URLはこの画面で一度だけ表示されます。秘密情報として安全に保管してください。</p>
       <h3>管理用URL</h3>
       <p id="manageUrl" class="url"></p>
-      <button data-copy="manageUrl">コピー</button>
-      <a id="uploadLink" class="button" href="#">PDF登録画面へ</a>
+      <button data-copy="manageUrl" class="secondary">管理用URLをコピー</button>
       <h3>参加者用URL</h3>
       <p id="meetingUrl" class="url"></p>
-      <button data-copy="meetingUrl">コピー</button>
+      <button data-copy="meetingUrl" class="secondary">参加者用URLをコピー</button>
+      <div class="actions next">
+        <p>次の工程：2 資料を登録・並べ替え</p>
+        <a id="uploadLink" class="button primary" href="#">PDF登録画面へ</a>
+      </div>
     </section>
+    </div>
   </main>
   <script type="module" src="js/index.js"></script>
 </body>

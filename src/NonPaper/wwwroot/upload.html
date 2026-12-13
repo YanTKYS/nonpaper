@@ -6,26 +6,38 @@
   <title>PDF登録 - NonPaper</title>
   <link rel="stylesheet" href="css/site.css">
 </head>
-<body>
+<body class="seimon">
   <header class="organizer">
     <h1>PDF資料登録（主催者用）</h1>
   </header>
-  <main>
+  <main class="flow">
+    <nav class="steps" aria-label="主催者の操作手順">
+      <ol>
+        <li><span class="step-no" aria-hidden="true">1</span><span class="step-body"><span class="step-name">会議を作成</span><span class="step-state">作成済み</span></span></li>
+        <li aria-current="step"><span class="step-no" aria-hidden="true">2</span><span class="step-body"><span class="step-name">資料を登録・並べ替え</span><span class="step-state">読込中</span></span></li>
+        <li><span class="step-no" aria-hidden="true">3</span><span class="step-body"><span class="step-name">公開・終了</span><span class="step-state">読込中</span></span></li>
+      </ol>
+    </nav>
+    <div class="flow-body">
     <div id="message" class="hidden" role="alert"></div>
     <section class="card">
-      <a id="back" class="button secondary">イベント管理へ戻る</a>
-      <h2>PDFを登録</h2>
+      <h2 class="part-head"><span class="part-no">2-1</span>PDFを選んで登録</h2>
       <div id="drop" class="drop">
         <p>PDFをここへドラッグ＆ドロップ、または選択してください</p>
         <input id="files" type="file" accept="application/pdf,.pdf" multiple>
-        <button id="send">アップロード</button>
+        <button id="send" class="secondary">アップロード</button>
         <p id="progress" aria-live="polite"></p>
       </div>
     </section>
     <section class="card">
-      <h2>登録済み資料</h2>
+      <h2 class="part-head"><span class="part-no">2-2</span>登録済み資料の名称・順序<span id="docState" class="part-state"></span></h2>
       <div id="documents"></div>
     </section>
+    <div class="actions next">
+      <p>次の工程：3 公開・終了</p>
+      <a id="back" class="button primary">イベント管理へ戻る</a>
+    </div>
+    </div>
   </main>
   <script type="module" src="js/upload.js"></script>
 </body>

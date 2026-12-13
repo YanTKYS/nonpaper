@@ -1,8 +1,7 @@
-import { api, copyToClipboard, element, eventId, token, localDate, clearMessage, showError } from './common.js';
+import { api, copyToClipboard, element, eventId, token, localDate, clearMessage, showError, statusLabels as labels, setSteps, documentStepState, publishStepState } from './common.js';
 
 let current;
 let busy = false;
-const labels = { draft: '下書き', published: '公開中', closed: '終了', deleting: '削除中' };
 const descriptions = {
   draft: 'この会議は下書きです。資料を編集できますが、参加者は閲覧できません。',
   published: 'この会議は公開中です。資料を編集するには下書きへ戻してください。',
@@ -24,13 +23,26 @@ const view = {
   danger: element('danger'),
   copyMeeting: element('copyMeeting'),
   remove: element('delete'),
+  statusHead: element('statusHead'),
 };
+// 状態ごとの次の一手。主色はこの一つだけに付け、ほかの操作は輪郭だけにする。
+// 下書きでは公開、公開中では参加者への案内（URLのコピー）。終了は終端状態のため次の一手はない。
+// 資料数は公開の条件にしない（0件でも既存どおり公開できる）。
+const nextActions = { draft: '[data-status="published"]', published: '#copyMeeting' };
 
 function updateActions() {
   view.statusDescription.textContent = descriptions[current.status] || '';
   view.upload.classList.toggle('hidden', current.status !== 'draft');
   statusButtons.forEach(button =>
     button.classList.toggle('hidden', !transitions[current.status]?.includes(button.dataset.status)));
+  view.statusHead.classList.toggle('hidden', !transitions[current.status]?.length);
+  const next = nextActions[current.status];
+  view.details.querySelectorAll('.actions .button, .actions button').forEach(button => {
+    const primary = !!next && button.matches(next);
+    button.classList.toggle('primary', primary);
+    button.classList.toggle('secondary', !primary);
+  });
+  setSteps(2, [null, documentStepState(current), publishStepState(current)]);
 }
 
 // 通信中の再クリックで同じ操作が二重に実行されないようにする。
